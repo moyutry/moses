@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המסע של משה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful adventure for a 3rd grader – learning hidden inside play
+   IDEA: one continuous journey through Parashat Shemot, each stop a different mini-game
+   PICTURE: illustrated desert stage – Nile, pyramids, well of Midian, burning bush, brick field
+   COLOUR and TYPE: sand dominant, Nile blue support, flame orange accent; Secular One + Rubik
+   LAYOUT: HUD (journey + stars) on top, one stage card: scene/playfield, then narration and controls */
+:root{color-scheme:light dark;--bg:light-dark(#f7e7c4,#17120c);--card:light-dark(#fffaf0,#241c13);--ink:light-dark(#2b1d0e,#f5e8d2);--mute:light-dark(#7a6248,#b9a588);--nile:light-dark(#1f6f8b,#5bb3d0);--fire:light-dark(#e8590c,#ff8a3d);--ok:light-dark(#2f8f4e,#5fcf86);--bad:light-dark(#c92a2a,#ff6b6b);--line:light-dark(#e6cf9f,#3a2e20);--gold:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Secular One',Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:12px max(3vw,10px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.path{flex:1;display:flex;align-items:center;gap:0}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:3px solid var(--line);font:13px 'Secular One',sans-serif;color:var(--mute)}
+.dot.on{border-color:var(--fire);color:var(--fire)}.dot.done{background:var(--fire);border-color:var(--fire);color:#fff}
+.seg{flex:1;height:4px;background:var(--line)}.seg.done{background:var(--fire)}
+.sc{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 10px;font-weight:700;font-size:18px}
+.sc svg{width:22px;height:22px}
+.sc.pop{animation:pop .5s}
+.mute{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:13px}
+@keyframes pop{40%{transform:scale(1.35)}}
+@keyframes fl{to{transform:scaleY(1.1) skewX(-4deg)}}
+</style>
+<div class="hud">
+ <div class="path" id="path"></div>
+ <div class="sc" id="sc"><svg viewBox="0 0 24 24"><path fill="#f2b705" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><span id="scn">0</span></div>
+ <button class="mute" id="mute" aria-label="צליל">קול</button>
+</div>
+
+<style>
+.stage{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--line)}
+.art{position:relative;height:clamp(220px,46vw,300px);background:linear-gradient(light-dark(#ffd98a,#1c2440),light-dark(#f7e7c4,#2a2015));overflow:hidden;user-select:none}
+.art>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.say{padding:16px clamp(14px,3vw,24px) 6px;font-size:clamp(17px,2.6vw,19px);font-weight:500;text-wrap:pretty}
+.say small{display:block;color:var(--fire);font:15px 'Secular One',sans-serif;margin-bottom:2px}
+.play{padding:6px clamp(14px,3vw,24px) 18px}
+.go{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--fire);color:#fff;font:22px 'Secular One',sans-serif;box-shadow:0 4px 0 light-dark(#a83c05,#9c4a12);margin-top:10px}
+.go:active{transform:translateY(3px);box-shadow:none}
+.fb{border-radius:14px;padding:10px 14px;margin-top:10px;background:light-dark(#e6f6ea,#163222);border:2px solid var(--ok);font-size:17px;animation:rise .35s}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+.fb b{color:var(--ok);font-size:20px;display:block}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px}
+.big h1{font-size:clamp(30px,7vw,50px);color:light-dark(#5a2d0c,#ffd98a);text-shadow:0 2px 0 light-dark(#fff3d6,#000)}
+.chip-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.chip{min-height:48px;padding:6px 18px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#1d160f);font-size:19px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.chip.used{visibility:hidden}
+.sent{font-size:clamp(19px,3vw,22px);line-height:2.1;text-align:center}
+.bl{display:inline-block;min-width:4.2em;border-bottom:3px dashed var(--mute);margin:0 4px;text-align:center;color:transparent;line-height:1.3}
+.bl.cur{border-bottom-color:var(--fire);background:light-dark(#fff1e0,#3a2412);border-radius:6px 6px 0 0}
+.bl.ok{color:var(--ok);border-bottom:3px solid var(--ok);font-weight:700}
+.bl.no{background:light-dark(#fdeaea,#3a1616)}
+input.name{width:100%;max-width:320px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,#1d160f);color:var(--ink);font:18px Rubik,sans-serif;padding:0 14px;text-align:center;display:block;margin:10px auto 0}
+</style>
+<div class="stage">
+ <div class="art" id="art"></div>
+ <div class="say" id="say"></div>
+ <div class="play" id="play"></div>
+</div>
+<style>
+.slots{position:absolute;inset:auto 0 18px;display:flex;flex-direction:column-reverse;align-items:center;gap:4px}
+.slots div{display:flex;gap:4px}
+.slot{width:clamp(64px,15vw,96px);height:30px;border:2px dashed light-dark(#b07c3c,#8a6a3a);border-radius:4px}
+.slot.full{background:#c0673a;border:2px solid #8a3e1c;animation:pop .4s}
+.bricks{display:grid;gap:8px}
+.brick{min-height:52px;border-radius:8px;border:2px solid #8a3e1c;background:#d27a48;color:#fff;font-size:17px;font-weight:700;text-align:center;padding:6px 10px;box-shadow:0 3px 0 #8a3e1c}
+.brick.gone{visibility:hidden}
+.ob{position:absolute;width:54px;height:54px;transform:translateX(-50%)}
+.boat{position:absolute;bottom:14px;width:72px;height:56px;transform:translateX(-50%);transition:left .15s}
+.boat.hit{animation:sh .4s}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ctrl button{min-height:58px;border-radius:16px;border:0;background:var(--nile);color:#fff;font:26px 'Secular One',sans-serif}
+.meter{position:absolute;top:10px;inset-inline:12px;display:flex;gap:10px;align-items:center;z-index:3;font-weight:700;color:#fff;text-shadow:0 1px 2px #0008}
+.meter .t{flex:1;height:10px;border-radius:8px;background:#fff6;overflow:hidden}
+.meter .t i{display:block;height:100%;background:var(--gold);width:100%}
+.hole{position:absolute;width:24%;height:34%;transform:translate(-50%,-50%)}
+.hole .sh{position:absolute;inset:0 0 30% 0;display:grid;place-items:end center;transform:translateY(60%) scale(.6);opacity:0;transition:.18s;cursor:pointer}
+.hole .sh.up{transform:none;opacity:1}
+.hole .sh svg{height:100%}
+.hole .bu{position:absolute;inset:auto 0 0 0;height:45%;pointer-events:none}
+.poof{position:absolute;font:22px 'Secular One',sans-serif;color:#fff;text-shadow:0 2px 3px #000a;pointer-events:none;animation:up .7s forwards;z-index:4}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.straw{position:absolute;width:54px;height:54px;border:0;background:none;padding:0;animation:pop .3s}
+.fig{position:absolute;bottom:8%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0}
+.fig svg{width:clamp(54px,12vw,74px)}
+.fig span{background:var(--card);color:var(--ink);border-radius:10px;padding:2px 10px;font-weight:700;font-size:16px;margin-top:-4px;border:2px solid var(--line)}
+.reeds{position:absolute;inset:auto 0 0;height:46%;pointer-events:none}
+.shoe{position:absolute;bottom:9%;border:0;background:none;padding:0;width:52px;height:40px;transition:transform .8s,opacity .8s}
+.shoe.off{transform:translate(-40px,-90px) rotate(-200deg);opacity:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cols>div{display:grid;gap:10px}
+.mc{min-height:64px;border-radius:16px;border:2px solid var(--line);background:light-dark(#fff,#1d160f);display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:18px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.mc svg{flex:none;width:40px;height:40px}
+.mc.sel{border-color:var(--fire);background:light-dark(#fff1e0,#3a2412)}
+.mc.ok{border-color:var(--ok);background:light-dark(#e6f6ea,#163222);opacity:.75}
+.cert{text-align:center;padding:6px 0}
+.cert .stars{font:40px 'Secular One',sans-serif;color:var(--fire)}
+.stamp{display:inline-block;margin:8px 0;padding:8px 18px;border:4px double var(--fire);border-radius:14px;color:var(--fire);font:24px 'Secular One',sans-serif;transform:rotate(-4deg)}
+</style>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STAR='<svg viewBox="0 0 24 24"><path fill="#f2b705" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>';
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- sound ---------- */
+let ac=null,muted=false;
+function beep(ok){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=ok?660:180;g.gain.value=.08;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;if(ok)o.frequency.setValueAtTime(880,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start();o.stop(t+.26)}catch(e){}}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'שקט':'קול'};
+
+/* ---------- drawings ---------- */
+const person=(x,y,robe,head='#f4ead2',s=1,staff=false)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="16" ry="4" fill="#0002"/><path d="M-15 0 L-10 -42 h20 L15 0z" fill="${robe}"/><path d="M-10 -42 h20 l-3 12 h-14z" fill="#0001"/><circle cy="-50" r="10" fill="#d9a066"/><path d="M-11 -50 q11 -16 22 0 l2 14 h-4 l-2-10 h-14 l-2 10 h-4z" fill="${head}"/>${staff?'<rect x="16" y="-62" width="4" height="64" rx="2" fill="#7a4a1e"/>':''}</g>`;
+const PERSON_SVG=(robe,head,staff)=>`<svg viewBox="-24 -66 48 72">${person(0,0,robe,head,1,staff)}</svg>`;
+const sky=`<defs><linearGradient id="du" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eec680"/><stop offset="1" stop-color="#d9a55a"/></linearGradient><linearGradient id="ni" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a9cbf"/><stop offset="1" stop-color="#1f6f8b"/></linearGradient><linearGradient id="py" x1="0" x2="1"><stop offset=".5" stop-color="#e9b45f"/><stop offset=".5" stop-color="#c88a3a"/></linearGradient></defs><circle cx="90" cy="50" r="28" fill="#ffe08a" opacity=".9"/>`;
+const dunes=`<path d="M0 170 Q150 140 320 162 T600 150 V220 H0Z" fill="url(#du)" opacity=".7"/><path d="M0 188 Q170 168 340 186 T600 180 V220 H0Z" fill="url(#du)"/>`;
+const pyr=(x,y,w)=>`<polygon points="${x-w},${y} ${x},${y-w*1.15} ${x+w},${y}" fill="url(#py)"/>`;
+const bush=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="46" ry="8" fill="#0002"/><path d="M-34 4 q-6-26 12-34 q-2-18 22-22 q22 4 22 22 q18 8 12 34z" fill="#5d7f2e"/><g style="transform-origin:0 0;animation:fl 1.1s ease-in-out infinite alternate"><path d="M0 -96 q-30 34-20 66 q-14-6-16-22 q-14 32 12 54 h48 q26-22 12-54 q-2 16-16 22 q10-32-20-66z" fill="#ff7a1a"/><path d="M0 -60 q-16 22-9 46 h18 q7-24-9-46z" fill="#ffd23f"/></g></g>`;
+const ART={
+egypt:`${sky}${pyr(220,168,70)}${pyr(330,168,52)}${pyr(140,168,40)}${dunes}<g fill="#c0673a" stroke="#8a3e1c" stroke-width="2"><rect x="430" y="170" width="34" height="16"/><rect x="466" y="170" width="34" height="16"/><rect x="448" y="152" width="34" height="16"/></g>`,
+nile:`${sky}${pyr(470,150,40)}<rect x="60" y="96" width="110" height="60" fill="#e9c27a"/><rect x="60" y="86" width="110" height="12" fill="#c88a3a"/><g fill="#c88a3a"><rect x="70" y="112" width="12" height="44"/><rect x="110" y="112" width="12" height="44"/><rect x="148" y="112" width="12" height="44"/></g><path d="M0 160 Q200 148 400 160 T600 158 V220 H0Z" fill="url(#ni)"/><g fill="#4f8a2b"><path d="M30 166 q4-40 8 0z"/><path d="M42 166 q6-48 9 0z"/><path d="M520 166 q4-38 8 0z"/><path d="M534 166 q5-46 9 0z"/></g>`,
+well:`${sky}${dunes}<g transform="translate(300 172)"><ellipse cx="0" cy="6" rx="62" ry="10" fill="#0002"/><rect x="-44" y="-34" width="88" height="40" rx="6" fill="#a98a66"/><ellipse cx="0" cy="-34" rx="44" ry="10" fill="#3a2e20"/><rect x="-46" y="-80" width="6" height="48" fill="#7a4a1e"/><rect x="40" y="-80" width="6" height="48" fill="#7a4a1e"/><rect x="-50" y="-84" width="100" height="8" rx="3" fill="#7a4a1e"/></g><g fill="#fff"><ellipse cx="110" cy="182" rx="18" ry="11"/><ellipse cx="150" cy="190" rx="18" ry="11"/><ellipse cx="470" cy="186" rx="18" ry="11"/></g>`,
+bush:`${sky}<path d="M0 170 L140 70 L260 160 L360 90 L600 170 V220 H0Z" fill="#c9a06a"/>${dunes}${bush(400,186,1)}`,
+signs:`${sky}${dunes}<g transform="translate(200 186)"><rect x="-3" y="-120" width="7" height="120" rx="3" fill="#7a4a1e"/><path d="M0 -120 q22 0 22 16 q0 12-14 12" stroke="#7a4a1e" stroke-width="8" fill="none" stroke-linecap="round"/></g><path d="M330 182 q16-20 32 0 t32 0 t32 0" stroke="#4f8a2b" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="430" cy="176" r="5" fill="#2b1d0e"/>`,
+bricks:`${sky}${pyr(480,160,60)}${dunes}<g fill="#c0673a" stroke="#8a3e1c" stroke-width="2"><rect x="60" y="174" width="34" height="16"/><rect x="96" y="174" width="34" height="16"/><rect x="78" y="156" width="34" height="16"/></g><g stroke="#e8c15a" stroke-width="3"><path d="M200 190 l14-20M210 190 l4-22M220 190 l-6-20"/><path d="M300 192 l12-18M312 192 l0-20"/></g>`
+};
+const bg=k=>`<svg class="bg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMax slice">${ART[k]}</svg>`;
+
+/* ---------- the journey ---------- */
+const CH=[`עם ישראל במצרים`,`התיבה ביאור`,`הסנה הבוער`,`שלושת האותות`,`לבנים בלי תבן`];
+const ARTOF={1:'egypt',2:'nile',3:'bush',4:'signs',5:'bricks'};
+const STEPS=[
+{t:'intro'},
+{t:'chap',ch:1,say:`יעקב ובניו ירדו למצרים – 70 נפש. יוסף מת, ובני ישראל פרו ורבו מאוד. ואז קם מלך חדש על מצרים...`},
+{t:'order',ch:1,say:`פרעה מעביד את בני ישראל בעבודת פרך! בני את הפירמידה – הקישי על הלבנים לפי סדר הסיפור.`,items:[`70 נפש יורדים למצרים`,`קם מלך חדש שלא הכיר את יוסף`,`בונים לפרעה את פיתום ורעמסס`,`המיילדות לא הורגות את הבנים`,`פרעה: כל בן – ליאור!`]},
+{t:'fill',ch:1,say:`מי היו המיילדות האמיצות שיראו את ה'?`,text:`שפרה היא בעצם _ ופועה היא _`,ans:[`יוכבד`,`מרים`],chips:[`יוכבד`,`מרים`,`צפורה`,`בת פרעה`]},
+{t:'chap',ch:2,say:`יוכבד החביאה את התינוק שלושה חודשים. אחר כך שמה אותו בתיבה מרוחה בחמר ובזפת, בין הסוף על שפת היאור.`},
+{t:'river',ch:2,say:`שוטי עם התיבה ביאור! זוזי ימינה ושמאלה, התחמקי מהתנינים ואספי פרחי לוטוס.`},
+{t:'find',ch:2,say:`בת פרעה מצאה את התיבה! אבל מישהי שמרה על התינוק מרחוק כל הזמן. מי? הקישי עליה.`,ans:`מרים`,after:`נכון! מרים שמרה עליו מרחוק, ואז הביאה את אמא יוכבד להיות המינקת. בת פרעה קראה לו משה – "כי מן המים משיתיהו".`},
+{t:'fill',ch:2,art:'egypt',say:`משה גדל בבית פרעה, ויצא לראות את אחיו העובדים. מה הוא ראה?`,text:`ביום הראשון: איש _ מכה איש _. ביום השני: איש _ מכה איש _. הדבר התפרסם, פרעה רצה להרוג את משה – והוא ברח ל_.`,ans:[`מצרי`,`עברי`,`עברי`,`עברי`,`מדין`],chips:[`מצרי`,`עברי`,`עברי`,`עברי`,`מדין`,`כנען`]},
+{t:'whack',ch:2,say:`במדין, ליד הבאר, רועים רעים מגרשים את שבע הבנות של כהן מדין! עזרי למשה – הקישי מהר על כל רועה שקופץ.`},
+{t:'fill',ch:2,art:'well',say:`אבא של הבנות הזמין את משה הביתה.`,text:`כהן מדין נקרא _, והוא נתן למשה את בתו _ לאישה – לכן הוא ה_ של משה.`,ans:[`יתרו`,`צפורה`,`חותן`],chips:[`יתרו`,`צפורה`,`חותן`,`אהרן`,`אח`]},
+{t:'chap',ch:3,say:`משה רועה את הצאן של יתרו במדבר, ומגיע עד הר האלוקים – חורב (הר סיני).`},
+{t:'fill',ch:3,say:`פתאום משה רואה מראה מיוחד מאוד!`,text:`סנה _ באש – והסנה לא _!`,ans:[`בוער`,`נשרף`],chips:[`בוער`,`נשרף`,`גדל`,`נופל`]},
+{t:'shoes',ch:3,say:`ה' קורא: "משה, משה!" ומשה עונה "הנני". ה' אומר: "של נעליך מעל רגליך!" – הקישי על הנעליים של משה.`,after:`כי המקום אשר אתה עומד עליו – אדמת קודש הוא! ה' שולח את משה אל פרעה, ומבטיח שבני ישראל ייצאו ממצרים עם כסף וזהב.`},
+{t:'chap',ch:4,say:`משה חושש: "והן לא יאמינו לי". אז ה' נותן לו שלושה אותות.`},
+{t:'match',ch:4,say:`התאימי כל דבר למה שהוא נהיה! הקישי על דבר בצד ימין, ואז על מה שהוא הפך להיות.`,pairs:[[`מטה`,`נחש`,'staff','snake'],[`יד`,`מצורעת כשלג`,'hand','white'],[`מי היאור`,`דם`,'water','blood']]},
+{t:'fill',ch:4,say:`משה עדיין לא רוצה ללכת...`,text:`_ אמר: "לא איש דברים אנוכי" – כי קשה לו _. ה' שלח את _ אחיו לדבר במקומו.`,ans:[`משה`,`לדבר`,`אהרן`],chips:[`משה`,`פרעה`,`לדבר`,`ללכת`,`אהרן`,`יתרו`]},
+{t:'fill',ch:4,say:`בדרך חזרה למצרים קרה משהו מפחיד!`,text:`מלאך רצה להרוג את משה, כי הוא לא _ את בנו. _ לקחה _ – אבן חדה – ומלה את בנה, וכך הצילה את משה.`,ans:[`מל`,`צפורה`,`צור`],chips:[`מל`,`צפורה`,`צור`,`מרים`,`מקל`]},
+{t:'chap',ch:5,say:`משה ואהרן אומרים לפרעה: "שלח את עמי!" ופרעה עונה: "מי ה' אשר אשמע בקולו?"`},
+{t:'fill',ch:5,say:`פרעה כועס וגוזר גזירה חדשה:`,text:`לא נותנים לעם יותר _ – ועדיין צריך להכין אותו מספר _ כמו קודם!`,ans:[`תבן`,`לבנים`],chips:[`תבן`,`לבנים`,`לחם`,`מים`]},
+{t:'straw',ch:5,say:`עכשיו את צריכה לאסוף קש בעצמך! הקישי מהר על הקש – כל 3 קשים הופכים ללבנה. נסי להגיע ל־4 לבנים!`,after:`פיו, קשה! השוטרים היהודים קיבלו מכות במקום העם. משה שאל את ה': "למה הרעותה לעם הזה?" וה' הבטיח: ביד חזקה פרעה ישלח אותם – ואפילו יגרש אותם!`},
+{t:'end'}
+];
+const MAX=STEPS.filter(s=>!['intro','chap','end'].includes(s.t)).length;
+let si=0,stars=0,name='',stop=()=>{};
+
+function drawPath(ch){
+ $('path').innerHTML=[1,2,3,4,5].map(n=>`${n>1?`<div class="seg ${n<=ch?'done':''}"></div>`:''}<div class="dot ${n<ch?'done':n==ch?'on':''}">${'אבגדה'[n-1]}</div>`).join('');
+}
+function addStar(){stars++;$('scn').textContent=stars;const s=$('sc');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+function next(){stop();stop=()=>{};si++;render()}
+function done(star,msg,after){
+ if(star){addStar();beep(true)}
+ const praise=star?['כל הכבוד!','מעולה!','אלופה!','יפה מאוד!','גאה בך!'][Math.floor(Math.random()*5)]:'כמעט! ממשיכים';
+ $('play').insertAdjacentHTML('beforeend',`<div class="fb"><b>${praise}</b>${esc(msg||after||'')}</div><button class="go" id="nx">ממשיכים ←</button>`);
+ $('nx').focus({preventScroll:true});$('nx').onclick=next;
+ $('nx').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function render(){
+ const s=STEPS[si];drawPath(s.ch||0);
+ $('art').innerHTML=bg(s.art||ARTOF[s.ch]||'egypt');
+ $('say').innerHTML=s.say?`<small>${s.ch?`פרק ${'אבגדה'[s.ch-1]}' · ${CH[s.ch-1]}`:''}</small>${esc(s.say)}`:'';
+ $('play').innerHTML='';
+ ({intro,chap,order,fill,river,find,whack,shoes,match,straw,end})[s.t](s);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- screens ---------- */
+function intro(){
+ $('art').innerHTML=bg('nile')+`<div class="big"><div><h1>המסע של משה</h1><p style="margin:6px 0 0;font-weight:700;color:light-dark(#6b4420,#f0d9b0)">הרפתקה בפרשת שמות · פרקים א'–ה'</p></div></div>`;
+ $('say').innerHTML=`יוצאים למסע מארץ מצרים ועד הסנה הבוער! בכל תחנה מחכה לך משחק קטן. אספי כמה שיותר כוכבים, ובסוף תקבלי תעודה.`;
+ $('play').innerHTML=`<input class="name" id="nm" placeholder="איך קוראים לך?" maxlength="20"><button class="go" id="st">יוצאים לדרך!</button>`;
+ $('st').onclick=()=>{name=$('nm').value.trim();beep(true);next()};
+}
+function chap(s){
+ $('art').insertAdjacentHTML('beforeend',`<div class="big"><h1>פרק ${'אבגדה'[s.ch-1]}'<br>${CH[s.ch-1]}</h1></div>`);
+ $('play').innerHTML=`<button class="go" id="nx">קדימה ←</button>`;$('nx').onclick=next;
+}
+function order(s){
+ const rows=[3,2];let k=0;
+ $('art').insertAdjacentHTML('beforeend',`<div class="slots">${rows.map(r=>`<div>${Array.from({length:r},()=>`<span class="slot" data-k="${k++}"></span>`).join('')}</div>`).join('')}</div>`);
+ const mixed=shuf(s.items.map((t,i)=>({t,i})));let n=0,miss=0;
+ $('play').innerHTML=`<div class="bricks">${mixed.map(b=>`<button class="brick" data-i="${b.i}">${esc(b.t)}</button>`).join('')}</div>`;
+ $('play').querySelectorAll('.brick').forEach(b=>b.onclick=()=>{
+  if(+b.dataset.i===n){beep(true);b.classList.add('gone');document.querySelector(`.slot[data-k="${n}"]`).classList.add('full');n++;if(n===s.items.length){$('play').querySelector('.bricks').style.display='none';done(miss<=1,'הפירמידה מוכנה! 70 נפש ירדו, קם מלך חדש, בנו את פיתום ורעמסס, המיילדות הצילו את הילדים – ופרעה גזר: כל בן ליאור.')}}
+  else{miss++;beep(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+ });
+}
+function fill(s){
+ const parts=s.text.split('_');let cur=0,miss=0;
+ $('play').innerHTML=`<div class="sent">${parts.map((p,i)=>esc(p)+(i<parts.length-1?`<span class="bl${i?'':' cur'}" data-b="${i}">${esc(s.ans[i])}</span>`:'')).join('')}</div><div class="chip-row">${shuf(s.chips).map(c=>`<button class="chip">${esc(c)}</button>`).join('')}</div>`;
+ const bls=[...$('play').querySelectorAll('.bl')];
+ $('play').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  if(cur>=bls.length)return;
+  if(c.textContent===s.ans[cur]){beep(true);c.classList.add('used');bls[cur].className='bl ok';cur++;if(bls[cur])bls[cur].classList.add('cur');else{$('play').querySelector('.chip-row').style.display='none';done(miss===0,s.after)}}
+  else{miss++;beep(false);c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');const b=bls[cur];b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400)}
+ });
+}
+const SVGS={
+croc:`<svg viewBox="0 0 54 54"><ellipse cx="27" cy="30" rx="12" ry="22" fill="#3f7d3a"/><ellipse cx="27" cy="12" rx="8" ry="10" fill="#4f9a48"/><circle cx="23" cy="10" r="3" fill="#fff"/><circle cx="31" cy="10" r="3" fill="#fff"/><circle cx="23" cy="10" r="1.5"/><circle cx="31" cy="10" r="1.5"/><path d="M20 26 l-8 4M34 26 l8 4M20 40 l-8 4M34 40 l8 4" stroke="#3f7d3a" stroke-width="4" stroke-linecap="round"/></svg>`,
+lotus:`<svg viewBox="0 0 54 54"><ellipse cx="27" cy="36" rx="20" ry="8" fill="#4f8a2b"/><path d="M27 12 q8 12 0 24 q-8-12 0-24z" fill="#f78fb3"/><path d="M27 36 q-16-4-16-16 q12 2 16 16z" fill="#f06595"/><path d="M27 36 q16-4 16-16 q-12 2-16 16z" fill="#f06595"/></svg>`,
+basket:`<svg viewBox="0 0 72 56"><path d="M4 30 q32 22 64 0 l-6-12 h-52z" fill="#8a5a2b"/><path d="M10 18 h52" stroke="#5e3a17" stroke-width="4"/><path d="M16 18 q20-16 40 0" fill="#c98f4f"/><circle cx="36" cy="16" r="6" fill="#e0b088"/></svg>`,
+straw:`<svg viewBox="0 0 54 54"><g stroke="#e0b43a" stroke-width="4" stroke-linecap="round"><path d="M14 46 l22-36"/><path d="M22 48 l12-38"/><path d="M30 48 l2-38"/><path d="M38 46 l-8-36"/></g><path d="M16 34 h24" stroke="#a8742a" stroke-width="4"/></svg>`,
+staff:`<svg viewBox="0 0 40 40"><rect x="18" y="4" width="5" height="34" rx="2" fill="#7a4a1e"/><path d="M20 4 q10 0 10 8" stroke="#7a4a1e" stroke-width="5" fill="none"/></svg>`,
+snake:`<svg viewBox="0 0 40 40"><path d="M4 28 q6-12 12 0 t12 0 t10-6" stroke="#4f8a2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="37" cy="21" r="2" fill="#000"/></svg>`,
+hand:`<svg viewBox="0 0 40 40"><path d="M12 36 v-18 q0-4 3-4 v-8 q3-3 5 0 v10 v-12 q3-3 5 0 v12 v-9 q3-3 5 0 v14 q4-6 6-3 l-6 12 q-3 6-10 6z" fill="#e0a87a"/></svg>`,
+white:`<svg viewBox="0 0 40 40"><path d="M12 36 v-18 q0-4 3-4 v-8 q3-3 5 0 v10 v-12 q3-3 5 0 v12 v-9 q3-3 5 0 v14 q4-6 6-3 l-6 12 q-3 6-10 6z" fill="#f4f8fb" stroke="#b8c8d4" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="#cfe3f0"/><circle cx="34" cy="6" r="2" fill="#cfe3f0"/></svg>`,
+water:`<svg viewBox="0 0 40 40"><path d="M20 4 q12 16 12 22 a12 12 0 0 1-24 0 q0-6 12-22z" fill="#3a9cbf"/></svg>`,
+blood:`<svg viewBox="0 0 40 40"><path d="M20 4 q12 16 12 22 a12 12 0 0 1-24 0 q0-6 12-22z" fill="#c92a2a"/></svg>`
+};
+function timerBar(sec,label){
+ $('art').insertAdjacentHTML('beforeend',`<div class="meter"><span id="lbl">${label}</span><div class="t"><i id="tb"></i></div></div>`);
+ const t0=performance.now();return()=>{const p=Math.max(0,1-(performance.now()-t0)/(sec*1000));$('tb').style.width=p*100+'%';return p}
+}
+function poof(x,y,txt){$('art').insertAdjacentHTML('beforeend',`<div class="poof" style="left:${x}px;top:${y}px">${txt}</div>`);const p=$('art').lastElementChild;setTimeout(()=>p.remove(),700)}
+function river(){
+ const A=$('art');A.innerHTML=`<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#rv)"/><defs><linearGradient id="rv" x1="0" x2="1"><stop offset="0" stop-color="#2a86a8"/><stop offset=".5" stop-color="#3a9cbf"/><stop offset="1" stop-color="#2a86a8"/></linearGradient></defs><g stroke="#9fd8ea" stroke-width=".6" opacity=".5"><path d="M33 0V100M66 0V100" stroke-dasharray="4 6"/></g><g fill="#4f8a2b"><rect x="0" width="3" height="100"/><rect x="97" width="3" height="100"/></g></svg><div class="boat" id="bt">${SVGS.basket}</div>`;
+ $('play').innerHTML=`<div class="ctrl"><button id="lr" aria-label="ימינה">→</button><button id="ll" aria-label="שמאלה">←</button></div>`;
+ let lane=1,hits=0,got=0,objs=[],last=performance.now(),spawn=0,live=true,raf;
+ const tick=timerBar(20,'');const lbl=$('lbl');
+ const X=l=>A.clientWidth*(l*2+1)/6;const bt=$('bt');
+ const put=()=>bt.style.left=X(lane)+'px';put();
+ const mv=d=>{lane=Math.max(0,Math.min(2,lane+d));put()};
+ $('ll').onclick=()=>mv(-1);$('lr').onclick=()=>mv(1);
+ A.onpointerdown=e=>{const r=A.getBoundingClientRect();mv(e.clientX-r.left<r.width/2?-1:1)};
+ const key=e=>{if(e.key=='ArrowLeft'){mv(-1);e.preventDefault()}if(e.key=='ArrowRight'){mv(1);e.preventDefault()}};
+ document.addEventListener('keydown',key);
+ const loop=now=>{if(!live)return;const dt=Math.min(.05,(now-last)/1000);last=now;spawn-=dt;
+  if(spawn<=0){spawn=.75;const k=Math.random()<.62?'croc':'lotus';const el=document.createElement('div');el.className='ob';el.innerHTML=SVGS[k];const l=Math.floor(Math.random()*3);el.style.left=X(l)+'px';A.appendChild(el);objs.push({el,l,y:-60,k,done:false})}
+  const H=A.clientHeight,sp=H*.62;
+  for(const o of objs){o.y+=sp*dt;o.el.style.top=o.y+'px';
+   if(!o.done&&o.l===lane&&o.y>H-90&&o.y<H-30){o.done=true;o.el.remove();if(o.k=='croc'){hits++;beep(false);bt.classList.remove('hit');void bt.offsetWidth;bt.classList.add('hit')}else{got++;beep(true);poof(X(lane)-10,H-100,'+1')}}}
+  objs=objs.filter(o=>{if(o.y>H+10||o.done){o.el.remove();return false}return true});
+  lbl.textContent=`לוטוס ${got}`;
+  if(tick()<=0){end();return}raf=requestAnimationFrame(loop)};
+ raf=requestAnimationFrame(loop);
+ const end=()=>{live=false;stop();$('play').innerHTML='';A.insertAdjacentHTML('beforeend',`<div class="big"><h1 style="font-size:clamp(26px,5vw,40px)">הגעת לבת פרעה!</h1></div>`);done(hits<=2,`אספת ${got} פרחים ופגעת ב־${hits} תנינים. בת פרעה ירדה לרחוץ ביאור, ראתה את התיבה ושלחה את אמתה להביא אותה.`)};
+ stop=()=>{live=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key);A.onpointerdown=null};
+}
+function find(s){
+ const who=shuf([[`מרים`,'#d6336c','#ffd8e4'],[`צפורה`,'#7048e8','#e5dbff'],[`אהרן`,'#1f6f8b','#f4ead2'],[`יתרו`,'#8a5a2b','#fff']]);
+ $('art').insertAdjacentHTML('beforeend',who.map((w,i)=>`<button class="fig" style="left:${14+i*24}%" data-n="${w[0]}">${PERSON_SVG(w[1],w[2])}<span>${w[0]}</span></button>`).join('')+`<svg class="reeds" viewBox="0 0 600 100" preserveAspectRatio="none"><g fill="#4f8a2b">${Array.from({length:40},(_,i)=>`<path d="M${i*15} 100 q${5+i%3*2}-${60+(i*37)%40} ${10+i%4} 0z"/>`).join('')}</g></svg>`);
+ let miss=0;
+ $('art').querySelectorAll('.fig').forEach(f=>f.onclick=()=>{
+  if(f.dataset.n===s.ans){beep(true);$('art').querySelectorAll('.fig').forEach(x=>{x.onclick=null;if(x!==f)x.style.opacity=.3});done(miss===0,s.after)}
+  else{miss++;beep(false);f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+}
+function whack(){
+ const A=$('art');A.innerHTML=bg('well');
+ const pos=[[16,40],[50,32],[84,40],[22,76],[50,82],[78,76]];
+ A.insertAdjacentHTML('beforeend',pos.map((p,i)=>`<div class="hole" style="left:${p[0]}%;top:${p[1]}%"><div class="sh" data-i="${i}">${PERSON_SVG('#6b4f2a','#c9b18a',true)}</div><svg class="bu" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 q4-30 22-28 q10-14 28-10 q18-6 28 8 q20 0 22 30z" fill="#6f8f3a"/></svg></div>`).join(''));
+ let n=0,live=true;const goal=7;const tick=timerBar(22,`0 / ${goal}`);const lbl=$('lbl');
+ const shs=[...A.querySelectorAll('.sh')];
+ shs.forEach(sh=>sh.onclick=e=>{if(!sh.classList.contains('up'))return;sh.classList.remove('up');n++;beep(true);const r=A.getBoundingClientRect();poof(e.clientX-r.left-10,e.clientY-r.top-30,'גורש!');lbl.textContent=`${n} / ${goal}`;if(n>=goal)end()});
+ const iv=setInterval(()=>{if(!live)return;const free=shs.filter(x=>!x.classList.contains('up'));if(!free.length)return;const s=free[Math.floor(Math.random()*free.length)];s.classList.add('up');setTimeout(()=>s.classList.remove('up'),1050)},620);
+ const tv=setInterval(()=>{if(tick()<=0)end()},100);
+ const end=()=>{if(!live)return;live=false;stop();shs.forEach(x=>x.classList.remove('up'));done(n>=goal,n>=goal?'גירשת את כל הרועים! משה הושיע את שבע הבנות והשקה את הצאן שלהן.':`גירשת ${n} רועים. משה הושיע את שבע הבנות והשקה את הצאן שלהן.`)};
+ stop=()=>{live=false;clearInterval(iv);clearInterval(tv)};
+}
+function shoes(s){
+ const A=$('art');A.innerHTML=bg('bush')+`<div style="position:absolute;left:22%;bottom:6%;width:clamp(90px,20vw,130px);transform:translateX(-50%)">${PERSON_SVG('#1f6f8b','#f4ead2',true)}</div>`;
+ const pos=[[16],[26]];let off=0;
+ A.insertAdjacentHTML('beforeend',pos.map(p=>`<button class="shoe" style="left:${p[0]}%" aria-label="נעל"><svg viewBox="0 0 52 40"><path d="M4 30 q0-14 14-14 h8 l10 8 q14 2 14 8 v4 h-46z" fill="#8a5a2b"/><path d="M4 34 h46" stroke="#5e3a17" stroke-width="4"/></svg></button>`).join(''));
+ A.querySelectorAll('.shoe').forEach(b=>b.onclick=()=>{if(b.classList.contains('off'))return;b.classList.add('off');beep(true);off++;if(off===2)done(true,s.after)});
+}
+function match(s){
+ const L=shuf(s.pairs.map((p,i)=>({t:p[0],ic:p[2],i}))),R=shuf(s.pairs.map((p,i)=>({t:p[1],ic:p[3],i})));
+ $('play').innerHTML=`<div class="cols"><div>${L.map(x=>`<button class="mc" data-s="L" data-i="${x.i}">${SVGS[x.ic]}<span>${esc(x.t)}</span></button>`).join('')}</div><div>${R.map(x=>`<button class="mc" data-s="R" data-i="${x.i}">${SVGS[x.ic]}<span>${esc(x.t)}</span></button>`).join('')}</div></div>`;
+ let sel=null,got=0,miss=0;
+ $('play').querySelectorAll('.mc').forEach(b=>b.onclick=()=>{
+  if(b.classList.contains('ok'))return;
+  if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');return}
+  if(sel.dataset.i===b.dataset.i){beep(true);sel.classList.replace('sel','ok');b.classList.add('ok');sel.disabled=b.disabled=true;sel=null;got++;if(got===3)done(miss<=1,'המטה הפך לנחש, היד נהייתה מצורעת כשלג וחזרה להיות בריאה, ומי היאור הפכו לדם. אלה שלושת האותות!')}
+  else{miss++;beep(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sel.classList.remove('sel');sel=null}
+ });
+}
+function straw(s){
+ const A=$('art');A.innerHTML=bg('bricks');
+ let n=0,live=true;const tick=timerBar(18,'לבנים: 0');const lbl=$('lbl');
+ const add=()=>{if(!live||A.querySelectorAll('.straw').length>=4)return;const b=document.createElement('button');b.className='straw';b.setAttribute('aria-label','קש');b.innerHTML=SVGS.straw;b.style.left=(6+Math.random()*80)+'%';b.style.top=(22+Math.random()*58)+'%';
+  b.onclick=e=>{if(!live)return;b.remove();n++;beep(true);const r=A.getBoundingClientRect();poof(e.clientX-r.left-10,e.clientY-r.top-30,n%3===0?'לבנה!':'+1');lbl.textContent=`לבנים: ${Math.floor(n/3)}`;if(n>=12)end()};
+  A.appendChild(b);setTimeout(()=>b.remove(),2000)};
+ const iv=setInterval(add,420),tv=setInterval(()=>{if(tick()<=0)end()},100);
+ const end=()=>{if(!live)return;live=false;stop();A.querySelectorAll('.straw').forEach(x=>x.remove());const br=Math.floor(n/3);done(br>=4,`הכנת ${br} לבנים! עכשיו את מבינה כמה קשה היה לעם – לאסוף קש לבד ולהכין אותו מספר לבנים.`,s.after);
+  $('play').querySelector('.fb').insertAdjacentHTML('beforeend',`<div style="margin-top:6px">${esc(s.after)}</div>`)};
+ stop=()=>{live=false;clearInterval(iv);clearInterval(tv)};
+}
+function end(){
+ drawPath(6);const p=stars/MAX;
+ $('art').innerHTML=bg('bush')+`<div class="big"><h1>סיימת את המסע!</h1></div>`;
+ $('say').innerHTML='';
+ $('play').innerHTML=`<div class="cert"><h2 style="font-size:28px">תעודת מסע${name?' ל'+esc(name):''}</h2><div class="stars">${stars} / ${MAX} כוכבים</div><div class="stamp">${p>=.85?'מוכנה למבחן!':p>=.6?'כמעט מוכנה!':'עוד סיבוב אחד ואת שם!'}</div><p>עברת את כל פרשת שמות: המלך החדש והמיילדות, התיבה ביאור, הבריחה למדין, הסנה הבוער, שלושת האותות וגזירת התבן.</p></div><button class="go" id="again">לשחק שוב ולאסוף עוד כוכבים</button>`;
+ $('again').onclick=()=>{si=0;stars=0;$('scn').textContent=0;render()};
+ beep(true);
+}
+render();
+}
+</script>
+</body>
+</html>
